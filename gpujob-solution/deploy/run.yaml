@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: controller, namespace: gpujob-system }
+spec:
+  replicas: 1
+  strategy: { type: Recreate } # never two controllers at once
+  selector: { matchLabels: { app: controller } }
+  template:
+    metadata: { labels: { app: controller } }
+    spec:
+      serviceAccountName: controller
+      containers:
+      - name: controller
+        image: gpujob:1
+        command: [controller]
+        securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+        resources:
+          requests: { cpu: 100m, memory: 64Mi }
+          limits: { memory: 256Mi }
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: { name: xid-agent, namespace: gpujob-system }
+spec:
+  selector: { matchLabels: { app: xid-agent } }
+  template:
+    metadata: { labels: { app: xid-agent } }
+    spec:
+      serviceAccountName: xid-agent
+      nodeSelector: { nvidia.com/gpu.present: "true" } # only real GPU nodes
+      tolerations: [{ operator: Exists }]
+      containers:
+      - name: xid-agent
+        image: gpujob:1
+        command: [sh, -c, "xid_agent < /dev/kmsg"]
+        env:
+        - name: NODE_NAME
+          valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+        securityContext: { privileged: true } # needed to read the kernel log
+        volumeMounts: [{ name: kmsg, mountPath: /dev/kmsg }]
+      volumes: [{ name: kmsg, hostPath: { path: /dev/kmsg } }]

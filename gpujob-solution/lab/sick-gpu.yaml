@@ -1,0 +1,23 @@
+# gpu-1 has a sick GPU, but no Xid. Only a test can find it.
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata: { name: pod-test-fails }
+spec:
+  resourceRef: { apiGroup: v1, kind: Pod }
+  selector:
+    matchExpressions:
+    - { key: '.metadata.deletionTimestamp', operator: DoesNotExist }
+    - { key: '.status.phase', operator: In, values: [Running] }
+    - { key: '.spec.nodeName', operator: In, values: [gpu-1] }
+    - { key: '.spec.initContainers.[].name', operator: In, values: [gpu-test] }
+  delay: { durationMilliseconds: 1000 }
+  next:
+    statusTemplate: |
+      phase: Failed
+      initContainerStatuses:
+      - name: gpu-test
+        image: demo/long
+        imageID: demo/long
+        ready: false
+        restartCount: 0
+        state: { terminated: { exitCode: 42 } }

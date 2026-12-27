@@ -1,0 +1,8 @@
+# Levels 2 and 3: close a broken node and empty it.
+global:
+  mongodbStore: { enabled: true }    # the shared list of faults
+  faultQuarantine: { enabled: true } # closes the node
+  nodeDrainer: { enabled: true }     # empties the node
+node-drainer:
+  userNamespaces:
+  - { name: "*", mode: AllowCompletion } # wait until the Pods are done

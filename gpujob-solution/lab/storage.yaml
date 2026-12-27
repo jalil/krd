@@ -1,0 +1,18 @@
+# Pretend shared storage. Real clusters use a network file system here.
+apiVersion: v1
+kind: PersistentVolume
+metadata: { name: team-storage }
+spec:
+  storageClassName: ""
+  capacity: { storage: 100Gi }
+  accessModes: [ReadWriteMany] # Pods on many nodes may write
+  hostPath: { path: /tmp/team-storage }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: team-storage }
+spec:
+  storageClassName: ""
+  volumeName: team-storage
+  accessModes: [ReadWriteMany]
+  resources: { requests: { storage: 100Gi } }

@@ -1,0 +1,195 @@
+{
+  "apiVersion": "apiextensions.k8s.io/v1",
+  "kind": "CustomResourceDefinition",
+  "metadata": {
+    "name": "gpujobs.hpc.example.com"
+  },
+  "spec": {
+    "group": "hpc.example.com",
+    "names": {
+      "kind": "GPUJob",
+      "plural": "gpujobs",
+      "shortNames": [
+        "gj"
+      ],
+      "singular": "gpujob"
+    },
+    "scope": "Namespaced",
+    "versions": [
+      {
+        "additionalPrinterColumns": [
+          {
+            "jsonPath": ".spec.nodes",
+            "name": "Nodes",
+            "type": "integer"
+          },
+          {
+            "jsonPath": ".spec.gpusPerNode",
+            "name": "GPUs",
+            "type": "integer"
+          },
+          {
+            "jsonPath": ".status.phase",
+            "name": "Phase",
+            "type": "string"
+          },
+          {
+            "jsonPath": ".status.message",
+            "name": "Message",
+            "type": "string"
+          }
+        ],
+        "name": "v1alpha1",
+        "schema": {
+          "openAPIV3Schema": {
+            "description": "Auto-generated derived type for GPUJobSpec via `CustomResource`",
+            "properties": {
+              "spec": {
+                "description": "Run a GPU job, but only on nodes without GPU errors.",
+                "properties": {
+                  "allowWarnings": {
+                    "default": false,
+                    "description": "Also use nodes that only have a GPU warning. Never those with an error.",
+                    "type": "boolean"
+                  },
+                  "checkpointClaim": {
+                    "description": "The name of a storage claim (PVC). The job finds it at /checkpoints.",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "command": {
+                    "description": "The shell command to run on every node.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "gpuType": {
+                    "description": "Only use nodes with this label gpu=..., for example b200.",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "gpusPerNode": {
+                    "default": 1,
+                    "description": "How many GPUs to use on each node.",
+                    "format": "uint32",
+                    "maximum": 8.0,
+                    "minimum": 1.0,
+                    "type": "integer"
+                  },
+                  "image": {
+                    "description": "The container image to run.",
+                    "type": "string"
+                  },
+                  "maxRetries": {
+                    "default": 0,
+                    "description": "How often to start again if the program itself fails.",
+                    "format": "uint32",
+                    "maximum": 10.0,
+                    "minimum": 0.0,
+                    "type": "integer"
+                  },
+                  "nodes": {
+                    "default": 1,
+                    "description": "How many nodes the job needs. All of them start together, or none.",
+                    "format": "uint32",
+                    "maximum": 64.0,
+                    "minimum": 1.0,
+                    "type": "integer"
+                  },
+                  "oneRack": {
+                    "default": false,
+                    "description": "Wait until one rack has room for all nodes of the job.",
+                    "type": "boolean"
+                  },
+                  "priority": {
+                    "default": 0,
+                    "description": "A waiting job with a higher number goes first.",
+                    "format": "uint32",
+                    "maximum": 100.0,
+                    "minimum": 0.0,
+                    "type": "integer"
+                  },
+                  "testGpus": {
+                    "default": false,
+                    "description": "Test the GPUs on each node before the program starts.",
+                    "type": "boolean"
+                  },
+                  "timeLimitMinutes": {
+                    "description": "Stop the job after this many minutes. Each new attempt starts at zero.",
+                    "format": "uint32",
+                    "minimum": 1.0,
+                    "nullable": true,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "command",
+                  "image"
+                ],
+                "type": "object",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "a GPUJob can't change, create a new one",
+                    "rule": "self == oldSelf"
+                  },
+                  {
+                    "message": "testGpus finds doubtful nodes, so allowWarnings must be false",
+                    "rule": "!(self.testGpus && self.allowWarnings)"
+                  }
+                ]
+              },
+              "status": {
+                "description": "Filled in by the controller, never by the user.",
+                "nullable": true,
+                "properties": {
+                  "attempt": {
+                    "default": 0,
+                    "description": "Goes up by 1 each time the job is started again.",
+                    "format": "uint32",
+                    "minimum": 0.0,
+                    "type": "integer"
+                  },
+                  "failures": {
+                    "default": 0,
+                    "description": "How many times the program itself failed.",
+                    "format": "uint32",
+                    "minimum": 0.0,
+                    "type": "integer"
+                  },
+                  "message": {
+                    "default": "",
+                    "description": "Why the job is in this phase, in plain words.",
+                    "type": "string"
+                  },
+                  "nodes": {
+                    "default": [],
+                    "description": "The nodes this job runs on.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "phase": {
+                    "default": "",
+                    "description": "Waiting, Starting, Running, Done or Failed.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "spec"
+            ],
+            "title": "GPUJob",
+            "type": "object"
+          }
+        },
+        "served": true,
+        "storage": true,
+        "subresources": {
+          "status": {}
+        }
+      }
+    ]
+  }
+}

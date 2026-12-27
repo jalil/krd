@@ -1,0 +1,4 @@
+usb 1-1: new high-speed USB device
+NVRM: Xid (PCI:0000:5a:00): 31, pid=4242, name=python, MMU Fault
+NVRM: Xid (PCI:0000:5a:00): 63, Row Remapper
+NVRM: Xid (PCI:0000:5a:00): 79, GPU has fallen off the bus.

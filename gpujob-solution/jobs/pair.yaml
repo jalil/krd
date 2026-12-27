@@ -1,0 +1,4 @@
+apiVersion: hpc.example.com/v1alpha1
+kind: GPUJob
+metadata: { name: pair }
+spec: { image: demo/long, command: python train.py, nodes: 2, gpusPerNode: 8 }

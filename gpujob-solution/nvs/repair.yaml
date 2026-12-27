@@ -1,0 +1,7 @@
+# Level 4: reboot a broken node after it is empty.
+global:
+  faultRemediation: { enabled: true } # orders the repair
+  janitor: { enabled: true }          # does the repair
+  janitorProvider: { enabled: true }  # knows how to reboot a machine here
+janitor-provider:
+  csp: { provider: generic } # reboots from inside the node, works everywhere

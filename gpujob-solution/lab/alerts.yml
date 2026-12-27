@@ -1,0 +1,13 @@
+groups:
+- name: gpus
+  rules:
+  - alert: ManyGpusOutOfOrder
+    expr: sum(gpujob_gpus{reason!=""}) / sum(gpujob_gpus) > 0.1
+    for: 10s # in real life, use 10m
+    annotations:
+      summary: "{{ $value | humanizePercentage }} of the GPUs are out of order"
+  - alert: GpuNumbersMissing
+    expr: up{job="gpujob"} == 0
+    for: 10s # in real life, use 10m
+    annotations:
+      summary: "Nobody counts the GPUs any more"

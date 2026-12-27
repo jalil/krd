@@ -1,0 +1,14 @@
+apiVersion: hpc.example.com/v1alpha1
+kind: GPUJob
+metadata: { name: busy }
+spec: { image: demo/short, command: run, nodes: 3, gpusPerNode: 8, timeLimitMinutes: 30 }
+---
+apiVersion: hpc.example.com/v1alpha1
+kind: GPUJob
+metadata: { name: important }
+spec: { image: demo/short, command: run, nodes: 4, gpusPerNode: 8, priority: 10 }
+---
+apiVersion: hpc.example.com/v1alpha1
+kind: GPUJob
+metadata: { name: small }
+spec: { image: demo/short, command: run, gpusPerNode: 1 }
